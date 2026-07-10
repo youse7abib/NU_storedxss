@@ -1,0 +1,13 @@
+{
+  "name": "secure-corp-stored-xss",
+  "version": "1.0.0",
+  "description": "Session-isolated Stored XSS Challenge",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cookie-session": "^2.1.0"
+  }
+}
