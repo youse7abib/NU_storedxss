@@ -13,7 +13,7 @@ app.use(cookieSession({
     maxAge: 24 * 60 * 60 * 1000
 }));
 
-const flag = process.env.FLAG || "HCSE*PhiloSci{bl3ck_m5aleb}";
+const flag = process.env.FLAG;
 
 const commonStyle = `
 <style>
