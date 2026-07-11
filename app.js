@@ -13,7 +13,12 @@ app.use(cookieSession({
     maxAge: 24 * 60 * 60 * 1000
 }));
 
-const flag = process.env.FLAG;
+app.use((req, res, next) => {
+    res.setHeader("X-XSS-Protection", "0");
+    next();
+});
+
+const flag = process.env.FLAG || "HCSE*PhiloSci{you3inmy5pla6ce7}";
 
 const commonStyle = `
 <style>
@@ -44,6 +49,14 @@ const navbar = `
 
 app.get("/", (req, res) => {
     res.send(`<!DOCTYPE html><html><head><title>Secure Corp</title>${commonStyle}</head><body>${navbar}<div class="content"><div class="container"><h1>Secure Corp Employee Portal</h1><p style="text-align:center; color:#94a3b8;">Welcome back! Use the Guestbook tab to leave your feedback for the IT Admin review.</p></div></div></body></html>`);
+});
+
+app.get("/api/v1/internal/admin-cookie-jar", (req, res) => {
+    if (req.headers['x-requested-by'] === 'stored-xss-hook') {
+        res.json({ secret_cookie: "admin_session=" + flag });
+    } else {
+        res.status(403).json({ error: "Access Denied" });
+    }
 });
 
 app.get("/comments", (req, res) => {
@@ -89,7 +102,14 @@ app.get("/comments", (req, res) => {
         </div>
 
         <script>
-            document.cookie = "admin_session=${flag}; path=/; SameSite=Lax";
+            fetch('/api/v1/internal/admin-cookie-jar', {
+                headers: { 'x-requested-by': 'stored-xss-hook' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.cookie = data.secret_cookie + "; path=/; SameSite=Lax";
+            })
+            .catch(() => {});
         </script>
     </body>
     </html>
@@ -105,7 +125,6 @@ app.post("/comments", (req, res) => {
     }
 
     req.session.userComments.push({ name: name, text: text });
-
     res.redirect("/comments");
 });
 
